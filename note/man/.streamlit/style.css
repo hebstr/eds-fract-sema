@@ -1,0 +1,105 @@
+/* html {
+    font-size: 0.8rem;
+} */
+
+/* .stAppHeader {
+    height: -10rem;
+} */
+
+div[data-testid="stDecoration"],
+div[data-testid="stSidebarCollapseButton"],
+div[data-testid="stElementToolbarButtonContainer"],
+.stAppDeployButton {
+    visibility: hidden;
+}
+
+.stMainBlockContainer {
+    padding: 3rem 3rem 0 3rem;
+}
+
+.stHeading h1 {
+    margin-top: -2rem;
+    padding-bottom: 1.5rem;
+    text-align: center;
+    font-weight:bold;
+}
+
+iframe {
+    border-radius: 10px;
+}
+
+.stSidebar {
+    width: 30rem !important;
+}
+
+div[data-testid="stSidebarHeader"] {
+    padding: 0.5rem 0.5rem 0 0.5rem;
+}
+
+div[data-testid="stSidebarUserContent"] {
+    padding-bottom: 0;
+}
+
+div[data-testid="stMarkdownContainer"] hr {
+    margin: 0;
+}
+
+.text-spanner {
+    margin-top:0.25rem;
+    margin-bottom:0.25rem;
+    text-align: center;
+}
+
+.hl-concept {
+    color: #0099EE;
+    background-color: white;
+}
+
+.hl-extract {
+    color: #FF0000;
+    background-color: #FFFF44;
+}
+
+.hl-citations {
+    color: #555;
+    background-color: white;
+}
+
+.hl-raisonnement {
+    color: #0099FF;
+    background-color: white;
+}
+
+.hl-extract,
+.hl-concept,
+.hl-citations,
+.hl-raisonnement {
+    font-size: 1rem;
+    font-weight:bold;
+    line-height:1.2rem;
+    padding: 0.5rem;
+    text-align: center;
+    border-radius: 8px;
+}
+
+.doc-number {
+    padding-top: 0.4rem;
+    font-weight: bold;
+}
+
+.st-key-save {
+    border: 1px solid #999;
+    border-radius: 8px;
+}
+
+.st-key-save:hover {
+    background-color: #ff0000;
+    border: 1px solid #ff0000;
+}
+
+.st-key-tuto,
+.st-key-download {
+    background-color: #ff0000;
+    border: 1px solid #ff0000;
+    border-radius: 8px;
+}

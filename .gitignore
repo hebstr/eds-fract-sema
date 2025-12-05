@@ -1,0 +1,30 @@
+# R
+.Rhistory
+.Rproj.user
+
+# quarto
+/.quarto/
+/_freeze/
+**/*.quarto_ipynb
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Data
+**/data*/
+**/*.webm
+
+# Pwd
+**/secrets*
+
+# Config
+/.vscode
+/.luarc.json
