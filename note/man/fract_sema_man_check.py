@@ -252,8 +252,12 @@ with b :
     buffer.seek(0)
     wb.save(buffer)
 
+    def auto_type(var) :
+        return "primary" if ref[var].isin(names[var]["value"]).all() else "secondary"
+
     st.download_button(
         label = "Télécharger les données",
+        type = auto_type("fract_retenu"),
         use_container_width = True,
         data = buffer,
         file_name = f"{date.today()}_{title}.xlsx",
