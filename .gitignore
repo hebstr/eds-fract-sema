@@ -19,7 +19,7 @@ wheels/
 .venv
 
 # Data
-**/data*/
+**/data*
 **/*.webm
 
 # Pwd

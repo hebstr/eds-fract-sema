@@ -1,5 +1,5 @@
 edstr_config(
-  dest_dir = "data",
+  dest_dir = "collect/data",
   dest_filename = "{proj}",
   replace = "config/str.RData",
   text = "doc_texte"

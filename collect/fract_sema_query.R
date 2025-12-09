@@ -1,15 +1,4 @@
-library(DatabaseConnector)
-library(connections)
-
-# inclus <- lst(
-#   pat = lst(cp = "59", age = 50),
-#   sej = lst(date = c("01-01-2023", "01-10-2025")),
-#   doc = lst(
-#     date = c(sej$date[1], format(Sys.Date(), "%d-%m-%Y")),
-#     uf = c("3260", "3960", "3990"),
-#     titre = "CR examen RESURGENCE"
-#   )
-# )
+### PARAMS ---------------------------------------------------------------------
 
 exclus <- lst(
   doc = lst(
@@ -20,62 +9,32 @@ exclus <- lst(
 
 ### DB CONNECT -----------------------------------------------------------------
 
-config <- config::get(file = "/opt/oracle/instantclient_23_7/connect/dbconnect.yml")
-
-user <- "sas_eds"
-
 conn <-
-  lst(
-    db = lst(
-      oracle = connect(
-        dbms = config$db$driver,
-        pathToDriver = config$db$path,
-        connectionString = paste0(config$db$adress, config$tns$vlp),
-        user = user,
-        password = rstudioapi::askForPassword()
-      ),
-      # duckdb = connection_open(
-      #   drv = duckdb::duckdb(),
-      #   dbdir = glue("data/{set_date}/fracture.duckdb")
-      # ),
+lst(
+  db = lst(
+    oracle = connection_oracle(
+      user = "sas_eds",
     ),
-    tbl = map(db, ~ \(x) tbl(., I(x)))
-  )
+    # duckdb = connection_open(
+    #   drv = duckdb::duckdb(),
+    #   dbdir = glue("collect/data/{proj}_query.duckdb")
+    # ),
+  ),
+  tbl = map(db, ~ \(x) tbl(., I(x)))
+)
 
 db <- names(conn$db) |> set_names() |> map("")
 
-copy_to_db <- \(df, dest, name, ...) {
-
-  copy_to(
-    df = df,
-    dest = conn$db[[dest]],
-    name = name,
-    overwrite = TRUE,
-    temporary = FALSE,
-    analyze = FALSE,
-    ...
-  )
-
-}
-
-copy_to_duckdb <- \(.x, .y) {
-
-  cli::cli_progress_step(.y)
-
-  copy_to_db(df = .x, name = .y, dest = "duckdb")
-
-  cli::cli_progress_done()
-
-}
-
 ### EXTRACT DB ORACLE ----------------------------------------------------------
+
+tbl_ref <- glue("ETUDE_{toupper(proj)}_REF")
 
 readxl::read_excel(glue("note/man/data/{proj}_man_truth.xlsx")) |>
   mutate(across(matches("ipp|iep"), as.character)) |>
   select(ipp) |>
   copy_to_db(
     dest = "oracle",
-    name = glue("ETUDE_{toupper(proj)}_REF")
+    name = tbl_ref
   )
 
 db$oracle$pat <-
@@ -87,7 +46,6 @@ list(conn$tbl$oracle("EDBM_ZPAT.EHOP_PATIENT"),
 
 db$oracle$doc <-
 conn$tbl$oracle("EDBM_EDS.EHOP_ENTREPOT") |>
-  # filter(DATESIGNATURE |> between(!!!inclus$doc$date)) |>
   mutate(EXERCICE = year(DATESIGNATURE)) |>
   left_join(y = conn$tbl$oracle("SAS_EDS.STRUCTURE_CHU_HISTORIQUE_2025"),
             by = join_by(EXERCICE, UF == CODE_UF)) |>
@@ -97,15 +55,11 @@ conn$tbl$oracle("EDBM_EDS.EHOP_ENTREPOT") |>
 db$oracle$sej <-
 conn$tbl$oracle("EDBM_EDS.EHOP_SEJOUR") |>
   left_join(conn$tbl$oracle("EDBM_ZPAT.EHOP_SEJOUR_MAPPING")) |>
-  # filter(DATE_ENTREE |> between(!!!inclus$sej$date)) |>
   select(ID_SEJ, IEP, DATE_ENTREE, DATE_SORTIE)
 
 df <-
 db$oracle |>
-  reduce(
-    .f = left_join,
-    .init = conn$tbl$oracle(glue("ETUDE_{toupper(proj)}_REF"))
-  ) |>
+  reduce(left_join, .init = conn$tbl$oracle(tbl_ref)) |>
   filter(
     is.na(DATE_OPPOSITION),
     !(TYPE_DOC %in% exclus$doc$type | TITRE %in% exclus$doc$titre)
