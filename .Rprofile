@@ -1,23 +1,14 @@
+### SETUP GLOBAL ---------------------------------------------------------------
+
 source("~/.Rprofile")
 source("renv/activate.R")
 
-dyn.load(system("find /usr/lib -name libjvm.so", intern = TRUE)[1])
-
-library(tidyverse) |> suppressPackageStartupMessages()
-library(tidymodels) |> suppressPackageStartupMessages()
+library(tidyverse)
 library(glue)
 library(jsonlite, warn.conflicts = FALSE)
 library(openxlsx2)
-library(DatabaseConnector)
 library(connections)
 library(edstr)
-
-options(
-  openxlsx2.maxWidth = 60,
-  digits = 3
-)
-
-tidymodels_prefer()
 
 update_geom_defaults("text", list(family = "luciole", size = 10))
 
@@ -240,7 +231,11 @@ check_llm <- \(
 
   set_perf <- \(.truth, .estimate) {
 
-    .confmat <- data |> conf_mat(truth = .truth, estimate = .estimate)
+    .confmat <- yardstick::conf_mat(
+      data = data,
+      truth = .truth,
+      estimate = .estimate
+    )
 
     .metrics <- summary(.confmat) |> filter(str_detect(.metric, metrics))
 
